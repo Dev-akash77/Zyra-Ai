@@ -90,6 +90,4 @@ export class PineconeLtmService {
     }
   }
 }
-
-// 3. Removed the trailing '0'
 export const pineconeLtm = new PineconeLtmService();
