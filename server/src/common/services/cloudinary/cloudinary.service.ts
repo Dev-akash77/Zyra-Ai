@@ -15,11 +15,21 @@ export class CloudinaryService {
     private readonly logger: MyLoggerService,
   ) {}
 
+  private get uploader() {
+    if (!this.cloudinary?.uploader) {
+      this.logger.warn(
+        'Injected CLOUDINARY_CONNECTION has no .uploader; falling back to cloudinaryLib.uploader',
+        'Cloudinary',
+      );
+      return cloudinaryLib.uploader;
+    }
+    return this.cloudinary.uploader;
+  }
 
   // ! upload
   async uploadFile(file: Express.Multer.File): Promise<UploadApiResponse> {
     return new Promise((resolve, reject) => {
-      const stream = this.cloudinary.uploader.upload_stream(
+      const stream = this.uploader.upload_stream(
         {
           folder: 'Zyra_AI_Avatar',
           transformation: [{ quality: 'auto', fetch_format: 'auto' }],
@@ -50,10 +60,9 @@ export class CloudinaryService {
     });
   }
 
-
   // ! delete from cloudinary
   async deleteFile(publicId: string): Promise<void> {
-    const result = await this.cloudinary.uploader.destroy(publicId);
+    const result = await this.uploader.destroy(publicId);
 
     if (result.result !== 'ok' && result.result !== 'not found') {
       throw new AppException(

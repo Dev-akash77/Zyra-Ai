@@ -44,10 +44,10 @@ export default function RegisterPage() {
     resolver: zodResolver(registerSchema),
   });
 
-  const onSubmit = async (data: RegisterFormValues) => {
+  const onSubmit = async ({confirmPassword,...data}: RegisterFormValues) => {
     setStatusMessage(null);
     try {
-      await axios.post(`${API_BASE_URL}/api/auth/register`, data);
+      await axios.post(`${API_BASE_URL}/auth/register`, data);
       setStatusMessage({
         type: "success",
         text: "Account created! Redirecting to login...",

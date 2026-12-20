@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { loginSchema } from "@/lib/validation";
+import { useAuth } from "@/context/AuthContext";
+import { api } from "@/lib/api";
 import axios from "axios";
 import {
   ArrowRight,
@@ -21,11 +23,9 @@ interface LoginFormValues {
   password: string;
 }
 
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
-
 export default function LoginPage() {
   const router = useRouter();
+  const { refreshProfile, setProfile } = useAuth();
   const [showPassword, setShowPassword] = useState(false);
   const [statusMessage, setStatusMessage] = useState<{
     type: "success" | "error";
@@ -43,7 +43,18 @@ export default function LoginPage() {
   const onSubmit = async (data: LoginFormValues) => {
     setStatusMessage(null);
     try {
-      await axios.post(`${API_BASE_URL}/api/auth/login`, data);
+      const res = await api.post("/auth/login", data); // use "/api/auth/login" if NestJS has app.setGlobalPrefix('api')
+      const payload = res.data?.data ?? res.data;
+
+      if (payload?.token) {
+        localStorage.setItem("token", payload.token);
+      }
+      if (payload?.user) {
+        setProfile(payload.user);
+      }
+
+      await refreshProfile();
+
       setStatusMessage({
         type: "success",
         text: "Welcome back! Redirecting to your workspace...",
